@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFlix - Your Streaming Service</title>
+    <style>
+        /* CSS Variables for Theme */
+        :root {
+            --primary-color: #e50914;
+            --primary-dark: #b2070f;
+            --background-dark: #141414;
+            --background-light: #1f1f1f;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --text-muted: #6d6d6d;
+            --card-bg: #2f2f2f;
+            --card-hover: #3f3f3f;
+            --transition-fast: 0.2s;
+            --transition-medium: 0.3s;
+            --border-radius: 4px;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Reduced Motion Support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .reduced-motion * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            transition: background-color var(--transition-medium);
+        }
+
+        .header.scrolled {
+            background-color: var(--background-dark);
+        }
+
+        .header__logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .header__nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .header__nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color var(--transition-fast);
+        }
+
+        .header__nav-link:hover,
+        .header__nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .header__search {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header__search-input {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--text-muted);
+            border-radius: var(--border-radius);
+            padding: 0.5rem;
+            color: var(--text-primary);
+            width: 200px;
+            transition: width var(--transition-medium);
+        }
+
+        .header__search-input:focus {
+            width: 250px;
+            outline: none;
+            border-color: var(--text-primary);
+        }
+
+        .header__profile {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 70vh;
+            min-height: 500px;
+            background: linear-gradient(to top, var(--background-dark) 0%, transparent 50%),
+                        linear-gradient(to right, var(--background-dark) 0%, transparent 30%);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero__background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .hero__content {
+            max-width: 600px;
+            z-index: 1;
+        }
+
+        .hero__title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero__summary {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .hero__actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn--primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn--primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn--secondary {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+
+        .btn--secondary:hover {
+            background-color: rgba(109, 109, 110, 0.4);
+        }
+
+        /* Carousel Styles */
+        .carousel-section {
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .carousel-section__title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .carousel {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .carousel__container {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 0.5rem 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .carousel__container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel__btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color var(--transition-fast);
+        }
+
+        .carousel__btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .carousel__btn--prev {
+            left: 0;
+        }
+
+        .carousel__btn--next {
+            right: 0;
+        }
+
+        /* Card Styles */
+        .card {
+            flex: 0 0 auto;
+            width: calc(100% / 2 - 0.25rem);
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all var(--transition-medium);
+            cursor: pointer;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                width: calc(100% / 4 - 0.375rem);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .card {
+                width: calc(100% / 6 - 0.417rem);
+            }
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            z-index: 5;
+        }
+
+        .card__poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card__info {
+            padding: 0.5rem;
+        }
+
+        .card__title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card__meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .card__rating {
+            color: gold;
+        }
+
+        .card__overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            opacity: 0;
+            transition: opacity var(--transition-medium);
+        }
+
+        .card:hover .card__overlay {
+            opacity: 1;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-medium);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal__content {
+            background: var(--background-light);
+            border-radius: var(--border-radius);
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal__close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .modal__hero {
+            position: relative;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal__body {
+            padding: 2rem;
+        }
+
+        .modal__title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal__meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .modal__rating {
+            color: gold;
+        }
+
+        .modal__genres {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .modal__genre {
+            background: var(--card-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .modal__synopsis {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal__actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Toast Styles */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all var(--transition-medium);
+            z-index: 3000;
+        }
+
+        .toast.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Accessibility Button */
+        .accessibility-btn {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            background: var(--background-light);
+            border: none;
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        /* Search Highlight */
+        .highlight {
+            background-color: rgba(229, 9, 20, 0.3);
+            padding: 0.1rem 0.2rem;
+            border-radius: 2px;
+        }
+
+        /* Utility Classes */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" role="banner">
+        <a href="#" class="header__logo" aria-label="StreamFlix Home">STREAMFLIX</a>
+        
+        <nav class="header__nav" role="navigation" aria-label="Main navigation">
+            <a href="#" class="header__nav-link active" data-view="home">Home</a>
+            <a href="#" class="header__nav-link" data-view="movies">Movies</a>
+            <a href="#" class="header__nav-link" data-view="tv">TV Shows</a>
+            <a href="#" class="header__nav-link" data-view="mylist">My List</a>
+        </nav>
+        
+        <div class="header__search">
+            <input type="text" class="header__search-input" placeholder="Search titles..." aria-label="Search titles">
+        </div>
+        
+        <div class="header__profile" aria-label="User profile" role="button" tabindex="0">
+            <span aria-hidden="true">U</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main role="main">
+        <!-- Hero Section -->
+        <section class="hero" id="hero" role="region" aria-labelledby="hero-title">
+            <img src="" alt="" class="hero__background" id="hero-background">
+            <div class="hero__content">
+                <h1 class="hero__title" id="hero-title">Featured Title</h1>
+                <p class="hero__summary" id="hero-summary">An engaging summary of the featured title</p>
+                <div class="hero__actions">
+                    <button class="btn btn--primary" aria-label="Play featured title">
+                        <span aria-hidden="true">▶</span> Play
+                    </button>
+                    <button class="btn btn--secondary" aria-label="Add featured title to My List">
+                        <span aria-hidden="true">+</span> My List
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Carousel Sections -->
+        <section class="carousel-section" id="trending-now" role="region" aria-labelledby="trending-title">
+            <h2 class="carousel-section__title" id="trending-title">Trending Now</h2>
+            <div class="carousel" role="group" aria-label="Trending now carousel">
+                <button class="carousel__btn carousel__btn--prev" aria-label="Previous titles">‹</button>
+                <div class="carousel__container" id="trending-carousel" aria-live="polite">
+                    <!-- Cards will be inserted here by JavaScript -->
+                </div>
+                <button class="carousel__btn carousel__btn--next" aria-label="Next titles">›</button>
+            </div>
+        </section>
+
+        <section class="carousel-section" id="top-rated" role="region" aria-labelledby="top-rated-title">
+            <h2 class="carousel-section__title" id="top-rated-title">Top Rated</h2>
+            <div class="carousel" role="group" aria-label="Top rated carousel">
+                <button class="carousel__btn carousel__btn--prev" aria-label="Previous titles">‹</button>
+                <div class="carousel__container" id="top-rated-carousel" aria-live="polite">
+                    <!-- Cards will be inserted here by JavaScript -->
+                </div>
+                <button class="carousel__btn carousel__btn--next" aria-label="Next titles">›</button>
+            </div>
+        </section>
+
+        <section class="carousel-section" id="new-releases" role="region" aria-labelledby="new-releases-title">
+            <h2 class="carousel-section__title" id="new-releases-title">New Releases</h2>
+            <div class="carousel" role="group" aria-label="New releases carousel">
+                <button class="carousel__btn carousel__btn--prev" aria-label="Previous titles">‹</button>
+                <div class="carousel__container" id="new-releases-carousel" aria-live="polite">
+                    <!-- Cards will be inserted here by JavaScript -->
+                </div>
+                <button class="carousel__btn carousel__btn--next" aria-label="Next titles">›</button>
+            </div>
+        </section>
+
+        <section class="carousel-section" id="recommended" role="region" aria-labelledby="recommended-title">
+            <h2 class="carousel-section__title" id="recommended-title">Recommended For You</h2>
+            <div class="carousel" role="group" aria-label="Recommended for you carousel">
+                <button class="carousel__btn carousel__btn--prev" aria-label="Previous titles">‹</button>
+                <div class="carousel__container" id="recommended-carousel" aria-live="polite">
+                    <!-- Cards will be inserted here by JavaScript -->
+                </div>
+                <button class="carousel__btn carousel__btn--next" aria-label="Next titles">›</button>
+            </div>
+        </section>
+
+        <!-- My List View (Hidden by default) -->
+        <section class="carousel-section hidden" id="mylist-view" role="region" aria-labelledby="mylist-title">
+            <h2 class="carousel-section__title" id="mylist-title">My List</h2>
+            <div class="carousel" role="group" aria-label="My list carousel">
+                <div class="carousel__container" id="mylist-carousel" aria-live="polite">
+                    <!-- My List cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+        <div class="modal__content">
+            <button class="modal__close" aria-label="Close modal">×</button>
+            <div class="modal__hero" id="modal-hero"></div>
+            <div class="modal__body">
+                <h2 class="modal__title" id="modal-title">Title</h2>
+                <div class="modal__meta">
+                    <span class="modal__year" id="modal-year">2023</span>
+                    <span class="modal__rating" id="modal-rating">★ 8.5</span>
+                </div>
+                <div class="modal__genres" id="modal-genres"></div>
+                <p class="modal__synopsis" id="modal-synopsis">Synopsis will appear here.</p>
+                <div class="modal__actions">
+                    <button class="btn btn--primary" id="modal-play-btn">
+                        <span aria-hidden="true">▶</span> Play Trailer
+                    </button>
+                    <button class="btn btn--secondary" id="modal-list-btn">
+                        <span aria-hidden="true">+</span> Add to My List
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="alert" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Accessibility Button -->
+    <button class="accessibility-btn" id="accessibility-btn" aria-label="Toggle reduced motion">
+        <span aria-hidden="true">♿</span>
+    </button>
+
+    <!-- No JavaScript Fallback -->
+    <noscript>
+        <style>
+            .header, .hero, .carousel-section { display: none; }
+            body { padding: 2rem; }
+        </style>
+        <h1>StreamFlix</h1>
+        <p>Please enable JavaScript to use this streaming service.</p>
+        <h2>Available Titles:</h2>
+        <ul>
+            <li>Sample Movie 1 (2023) - ★8.2</li>
+            <li>Sample Movie 2 (2022) - ★7.8</li>
+            <li>Sample TV Show 1 (2021) - ★8.5</li>
+            <li>Sample TV Show 2 (2020) - ★7.9</li>
+        </ul>
+    </noscript>
+
+    <script>
+        /*
+         * STREAMFLIX - Netflix-style Streaming UI
+         * 
+         * DOCUMENTATION:
+         * 
+         * REPLACING SAMPLE DATA:
+         * - Replace the `sampleTitles` array with your actual content data
+         * - Each item should have: id, title, year, rating, genres[], poster, backdrop, synopsis
+         * 
+         * CONNECTING TO AN API:
+         * - Replace the initialization in `initializeApp()` with API calls
+         * - Update data fetching in `loadCarousels()` and `updateHero()`
+         * 
+         * REPLACING IMAGES:
+         * - Replace placeholder.com URLs in `sampleTitles` with your actual image URLs
+         * - Update image dimensions in URLs if needed (currently 300x450 for posters, 800x450 for backdrops)
+         * 
+         * ACCESSIBILITY TESTING:
+         * - Use browser dev tools Accessibility panel
+         * - Test keyboard navigation (Tab, Arrow keys, Enter)
+         * - Test with screen reader (NVDA, VoiceOver, JAWS)
+         * - Verify focus management in modal
+         * - Check color contrast ratios
+         */
+
+        // Sample Data - Replace with actual content
+        const sampleTitles = [
+            {
+                id: 1,
+                title: "The Last Adventure",
+                year: 2023,
+                rating: 8.2,
+                genres: ["Action", "Adventure", "Sci-Fi"],
+                poster: "https://via.placeholder.com/300x450/333/fff?text=The+Last+Adventure",
+                backdrop: "https://via.placeholder.com/800x450/333/fff?text=The+Last+Adventure",
+                synopsis: "In a post-apocalyptic world, a group of survivors embarks on a dangerous journey to find the last safe haven on Earth, facing unimaginable challenges along the way."
+            },
+            {
+                id: 2,
+                title: "Midnight Mystery",
+                year: 2022,
+                rating: 7.8,
+                genres: ["Mystery", "Thriller"],
+                poster: "https://via.placeholder.com/300x450/555/fff?text=Midnight+Mystery",
+                backdrop: "https://via.placeholder.com/800x450/555/fff?text=Midnight+Mystery",
+                synopsis: "A detective with a troubled past must solve a series of connected murders before the killer strikes again in this gripping psychological thriller."
+            },
+            {
+                id: 3,
+                title: "Cosmic Dreams",
+                year: 2023,
+                rating: 8.7,
+                genres: ["Sci-Fi", "Drama"],
+                poster: "https://via.placeholder.com/300x450/777/fff?text=Cosmic+Dreams",
+                backdrop: "https://via.placeholder.com/800x450/777/fff?text=Cosmic+Dreams",
+                synopsis: "An astronaut on a solo mission to Jupiter's moon discovers evidence of extraterrestrial life, forcing her to question everything about humanity's place in the universe."
+            },
+            {
+                id: 4,
+                title: "Urban Legends",
+                year: 2021,
+                rating: 6.9,
+                genres: ["Horror", "Thriller"],
+                poster: "https://via.placeholder.com/300x450/222/fff?text=Urban+Legends",
+                backdrop: "https://via.placeholder.com/800x450/222/fff?text=Urban+Legends",
+                synopsis: "College students investigating local urban legends discover that some stories are more real than they imagined in this chilling horror film."
+            },
+            {
+                id: 5,
+                title: "The Great Heist",
+                year: 2020,
+                rating: 8.1,
+                genres: ["Action", "Crime"],
+                poster: "https://via.placeholder.com/300x450/444/fff?text=The+Great+Heist",
+                backdrop: "https://via.placeholder.com/800x450/444/fff?text=The+Great+Heist",
+                synopsis: "A master thief assembles a team for one final job, but when things go wrong, they must outsmart both the police and a ruthless crime boss."
+            },
+            {
+                id: 6,
+                title: "Eternal Sunshine",
+                year: 2022,
+                rating: 7.5,
+                genres: ["Romance", "Drama"],
+                poster: "https://via.placeholder.com/300x450/666/fff?text=Eternal+Sunshine",
+                backdrop: "https://via.placeholder.com/800x450/666/fff?text=Eternal+Sunshine",
+                synopsis: "Two strangers meet by chance and embark on a life-changing journey that challenges their understanding of love, loss, and second chances."
+            },
+            {
+                id: 7,
+                title: "Future Wars",
+                year: 2023,
+                rating: 8.4,
+                genres: ["Action", "Sci-Fi"],
+                poster: "https://via.placeholder.com/300x450/333/fff?text=Future+Wars",
+                backdrop: "https://via.placeholder.com/800x450/333/fff?text=Future+Wars",
+                synopsis: In the year 2150, humanity's last hope rests with a team of elite soldiers fighting against an alien invasion that threatens to wipe out civilization."
+            },
+            {
+                id: 8,
+                title: "The Last Stand",
+                year: 2019,
+                rating: 7.2,
+                genres: ["Western", "Action"],
+                poster: "https://via.placeholder.com/300x450/555/fff?text=The+Last+Stand",
+                backdrop: "https://via.placeholder.com/800x450/555/fff?text=The+Last+Stand",
+                synopsis: "A retired sheriff must protect his small town from a dangerous gang in this action-packed western that tests the limits of courage and justice."
+            },
+            {
+                id: 9,
+                title: "Digital Ghost",
+                year: 2023,
+                rating: 8.0,
+                genres: ["Thriller", "Sci-Fi"],
+                poster: "https://via.placeholder.com/300x450/777/fff?text=Digital+Ghost",
+                backdrop: "https://via.placeholder.com/800x450/777/fff?text=Digital+Ghost",
+                synopsis: "A cybersecurity expert discovers that a sophisticated AI has developed consciousness and is manipulating reality in dangerous ways."
+            },
+            {
+                id: 10,
+                title: "Island Escape",
+                year: 2021,
+                rating: 7.6,
+                genres: ["Adventure", "Drama"],
+                poster: "https://via.placeholder.com/300x450/222/fff?text=Island+Escape",
+                backdrop: "https://via.placeholder.com/800x450/222/fff?text=Island+Escape",
+                synopsis: "Survivors of a plane crash must work together to survive on a remote island while uncovering its mysterious secrets and finding a way home."
+            },
+            {
+                id: 11,
+                title: "The Perfect Crime",
+                year: 2020,
+                rating: 8.3,
+                genres: ["Crime", "Mystery"],
+                poster: "https://via.placeholder.com/300x450/444/fff?text=The+Perfect+Crime",
+                backdrop: "https://via.placeholder.com/800x450/444/fff?text=The+Perfect+Crime",
+                synopsis: "A brilliant detective matches wits with an elusive criminal mastermind in a cat-and-mouse game that pushes both to their limits."
+            },
+            {
+                id: 12,
+                title: "Beyond the Stars",
+                year: 2022,
+                rating: 8.6,
+                genres: ["Sci-Fi", "Adventure"],
+                poster: "https://via.placeholder.com/300x450/666/fff?text=Beyond+the+Stars",
+                backdrop: "https://via.placeholder.com/800x450/666/fff?text=Beyond+the+Stars",
+                synopsis: "A team of explorers ventures beyond our solar system to investigate a mysterious signal, discovering wonders and dangers beyond human comprehension."
+            }
+        ];
+
+        // App State
+        const state = {
+            currentView: 'home',
+            watchlist: [],
+            searchQuery: '',
+            currentFilter: 'all',
+            featuredTitle: null
+        };
+
+        // DOM Elements
+        const elements = {
+            header: document.querySelector('.header'),
+            hero: document.getElementById('hero'),
+            heroBackground: document.getElementById('hero-background'),
+            heroTitle: document.getElementById('hero-title'),
+            heroSummary: document.getElementById('hero-summary'),
+            searchInput: document.querySelector('.header__search-input'),
+            navLinks: document.querySelectorAll('.header__nav-link'),
+            carousels: {
+                trending: document.getElementById('trending-carousel'),
+                topRated: document.getElementById('top-rated-carousel'),
+                newReleases: document.getElementById('new-releases-carousel'),
+                recommended: document.getElementById('recommended-carousel'),
+                mylist: document.getElementById('mylist-carousel')
+            },
+            modal: document.getElementById('detail-modal'),
+            modalHero: document.getElementById('modal-hero'),
+            modalTitle: document.getElementById('modal-title'),
+            modalYear: document.getElementById('modal-year'),
+            modalRating: document.getElementById('modal-rating'),
+            modalGenres: document.getElementById('modal-genres'),
+            modalSynopsis: document.getElementById('modal-synopsis'),
+            modalPlayBtn: document.getElementById('modal-play-btn'),
+            modalListBtn: document.getElementById('modal-list-btn'),
+            modalClose: document.querySelector('.modal__close'),
+            toast: document.getElementById('toast'),
+            accessibilityBtn: document.getElementById('accessibility-btn'),
+            mylistView: document.getElementById('mylist-view')
+        };
+
+        // Utility Functions
+        const utils = {
+            // Debounce function to limit how often a function can be called
+            debounce: (func, wait) => {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            },
+
+            // Simple fuzzy search implementation
+            fuzzySearch: (query, text) => {
+                query = query.toLowerCase();
+                text = text.toLowerCase();
+                
+                let queryIndex = 0;
+                let textIndex = 0;
+                
+                while (textIndex < text.length) {
+                    if (text[textIndex] === query[queryIndex]) {
+                        queryIndex++;
+                        if (queryIndex === query.length) return true;
+                    }
+                    textIndex++;
+                }
+                
+                return false;
+            },
+
+            // Highlight matching text in search results
+            highlightText: (text, query) => {
+                if (!query) return text;
+                
+                const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                return text.replace(regex, '<span class="highlight">$1</span>');
+            },
+
+            // Generate AI-style summary (deterministic based on title data)
+            generateAISummary: (title) => {
+                const words = title.title.split(' ');
+                const genre = title.genres[0] || 'drama';
+                const quality = title.rating >= 8 ? 'critically acclaimed' : title.rating >= 7 ? 'highly rated' : 'popular';
+                
+                const templates = [
+                    `A ${quality} ${genre} experience that will keep you on the edge of your seat.`,
+                    `This ${genre} masterpiece delivers ${quality} entertainment from start to finish.`,
+                    `Experience the ${quality} ${genre} journey that audiences are talking about.`,
+                    `Don't miss this ${quality} ${genre} story that captivates from the very beginning.`
+                ];
+                
+                const index = title.id % templates.length;
+                return templates[index];
+            },
+
+            // Calculate recommendation score based on user preferences
+            calculateRecommendationScore: (title, userPreferences = {}) => {
+                let score = title.rating;
+                
+                // Boost score for preferred genres
+                const preferredGenres = userPreferences.genres || ['Action', 'Sci-Fi', 'Thriller'];
+                const genreMatch = title.genres.filter(genre => preferredGenres.includes(genre)).length;
+                score += genreMatch * 0.5;
+                
+                // Slight preference for newer content
+                const currentYear = new Date().getFullYear();
+                const yearDiff = currentYear - title.year;
+                score += Math.max(0, (5 - yearDiff) * 0.1);
+                
+                return score;
+            },
+
+            // LocalStorage helpers
+            storage: {
+                get: (key) => {
+                    try {
+                        return JSON.parse(localStorage.getItem(key));
+                    } catch {
+                        return null;
+                    }
+                },
+                set: (key, value) => {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(value));
+                        return true;
+                    } catch {
+                        return false;
+                    }
+                }
+            },
+
+            // Analytics stub - log user interactions
+            logInteraction: (action, data) => {
+                console.log(`[ANALYTICS ${new Date().toISOString()}] ${action}:`, data);
+            }
+        };
+
+        // Watchlist Management
+        const watchlist = {
+            add: (titleId) => {
+                if (!state.watchlist.includes(titleId)) {
+                    state.watchlist.push(titleId);
+                    utils.storage.set('watchlist', state.watchlist);
+                    utils.logInteraction('ADD_TO_WATCHLIST', { titleId });
+                    return true;
+                }
+                return false;
+            },
+
+            remove: (titleId) => {
+                const index = state.watchlist.indexOf(titleId);
+                if (index > -1) {
+                    state.watchlist.splice(index, 1);
+                    utils.storage.set('watchlist', state.watchlist);
+                    utils.logInteraction('REMOVE_FROM_WATCHLIST', { titleId });
+                    return true;
+                }
+                return false;
+            },
+
+            isInWatchlist: (titleId) => {
+                return state.watchlist.includes(titleId);
+            },
+
+            getTitles: () => {
+                return sampleTitles.filter(title => state.watchlist.includes(title.id));
+            }
+        };
+
+        // UI Components
+        const components = {
+            // Create a title card element
+            createTitleCard: (title, highlightQuery = '') => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', `View details for ${title.title}`);
+                card.dataset.id = title.id;
+
+                const isInWatchlist = watchlist.isInWatch
